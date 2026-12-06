@@ -1,1 +1,100 @@
-# rezeptbruecke
+# Rezeptbrücke 0.1.0-beta.1
+
+Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
+
+## Installation auf Unraid
+
+1. Projektarchiv in einen eigenen Ordner auf Unraid entpacken, beispielsweise `/mnt/user/appdata/rezeptbruecke-build`.
+2. Im Unraid-Terminal in diesen Ordner wechseln und `bash install-unraid.sh` ausführen.
+3. Die vorgeschlagenen Pfade bestätigen, freien Web-Port wählen und ein eigenes Web-Passwort setzen. Das Skript lädt das fertige Beta-Image aus GHCR und startet den Container. Das funktioniert, sobald die erste Beta erfolgreich veröffentlicht und das Paket öffentlich sichtbar ist.
+4. `http://UNRAID-IP:8088` öffnen. Benutzername **admin**, Passwort wie bei der Installation.
+5. Unter **Einrichtung** die Tandoor-Basisadresse (ohne `/api`), einen API-Schlüssel mit Lese-/Schreibrechten im richtigen Space und einen OpenAI-API-Schlüssel eintragen. Schlüssel nicht in Chats oder Screenshots veröffentlichen.
+6. Einstellungen speichern und **Gespeicherte Verbindung prüfen** anklicken. Das prüft lesenden Zugriff; der erste freigegebene Import prüft die tatsächlichen Schreibrechte.
+7. Bildübermittlung an OpenAI bestätigen und Scan-Ordnerüberwachung aktivieren. Das Modell `gpt-4.1-mini` ist voreingestellt und austauschbar gegen ein verfügbares bildfähiges Chat-Completions-Modell mit JSON-Modus.
+
+Standardordner:
+
+| Unraid | Container | Zweck |
+| --- | --- | --- |
+| `/mnt/user/appdata/rezeptbruecke` | `/data` | SQLite, verschlüsselte Einstellungen, Schlüsseldatei, Arbeitskopien |
+| `/mnt/user/Rezepte` | `/scans` | Freigabe für Scanner und Archiv |
+| `/mnt/user/Rezepte/Scan-Eingang` | `/scans/Scan-Eingang` | Hierhin scannen |
+| `/mnt/user/Rezepte/Archiv` | `/scans/Archiv` | Originale und Rezept-JSON nach erfolgreichem Import |
+
+Ein Scanner mit SMB-Zugriff kann z. B. in `\\UNRAID\Rezepte\Scan-Eingang` speichern. Scanner-Zugangsdaten werden am Scanner eingerichtet. Der Container kann keinen Scanner ohne Netzwerkablage fernsteuern.
+
+### Installation über das Unraid-Template
+
+Nach Veröffentlichung der ersten Beta: `templates/rezeptbruecke.xml` aus diesem Repository nach `/boot/config/plugins/dockerMan/templates-user/my-rezeptbruecke.xml` kopieren. In Unraid unter Docker → Container hinzufügen das Template wählen, Pfade/Port prüfen und Passwort setzen. Nicht zusätzlich das Installationsskript starten, wenn der Container bereits über das Template eingerichtet wurde.
+
+Das Image liegt unter `ghcr.io/maggi0r/rezeptbruecke:beta`. Es muss nicht selbst gebaut werden. Der Community-Applications-Eintrag wird **erst nach dem erfolgreichen Unraid-Betatest** eingereicht und ist noch nicht verfügbar.
+
+### Alternative: Compose
+
+`.env.example` als `.env` kopieren, eigenes Passwort setzen und Volume-Pfade in `compose.yaml` anpassen. Dann `docker compose pull` und `docker compose up -d` ausführen. Compose muss auf dem Host vorhanden sein; das Installationsskript braucht es nicht.
+
+### Versionskanäle und Updates
+
+- `beta`: veröffentlichte Vorabversionen; derzeit der Testkanal.
+- `stable`: nur reguläre Releases nach erfolgreicher Abnahme. Existiert erst mit der ersten stabilen Veröffentlichung.
+- `0.1.0-beta.1` usw.: feste Version zum gezielten Installieren oder Zurückwechseln.
+
+In Unraid nach Updates suchen und den Container aktualisieren. Bei Compose `docker compose pull` und `docker compose up -d` ausführen. Appdata und Scan-Freigabe bleiben durch die Volume-Zuordnungen erhalten. Vor Updates Appdata und Tandoor sichern; ein älteres Image allein macht inkompatible Datenbankänderungen nicht rückgängig.
+
+Quellcode und Releases: https://github.com/Maggi0r/rezeptbruecke
+
+## Scan-Regeln
+
+- **Eine mehrseitige PDF pro Rezept** ist der einfachste Weg. Vorder-/Rückseite gemeinsam scannen.
+- Für einzelne Bilder je Rezept einen eigenen Unterordner anlegen, etwa `Scan-Eingang/Pasta/01-vorne.jpg` und `02-hinten.jpg`. Namen bestimmen die Reihenfolge. Alle Seiten innerhalb der Ruhezeit ablegen; die Ruhezeit bei langsamem Scannen erhöhen.
+- Einzelne Bilddateien direkt im Eingang werden jeweils als ein Rezept behandelt. Nicht alle Vorder-/Rückseiten verschiedener Rezepte lose mischen.
+- Pro Rezept höchstens **8 Seiten/Bilder und 25 MiB**. PDFs mit mehreren unterschiedlichen Rezepten vorher aufteilen.
+- `.part`, `.tmp`, versteckte Dateien und symbolische Links werden nicht verarbeitet. Unterordner mit temporären Dateien warten.
+- Vor dem Einlesen müssen Dateien mindestens 30 Sekunden unverändert sein. Größe/Zeitstempel werden nach dem Lesen nochmals geprüft. Prüfsummen erkennen identische Dateien auch unter anderen Namen. Anders gescannte Versionen desselben Rezepts können nicht sicher als Duplikate erkannt werden.
+- Doppelte Dateien bleiben mit einem Hinweis im Eingang, bis du sie selbst entfernst. Es wird kein zweiter KI-Auftrag gestartet.
+- Upload im Browser ist ebenfalls möglich: eine PDF oder zusammengehörende Bilder auf einmal auswählen.
+
+## Prüfung und Tandoor-Import
+
+Die KI erzeugt für jede gelesene Portionsspalte eine vollständige Variante. Zutaten und Anleitung sind vor dem Import editierbar. Der Import übernimmt **die ausgewählte Variante**; zusätzliche Varianten bleiben im lokalen Entwurf/Archiv. Tandoors spätere Portionsskalierung ist proportional und ersetzt nicht die ursprünglichen HelloFresh-Spalten.
+
+Zutaten werden als einzelne Einträge mit Menge, Einheit und Lebensmittel übergeben. Tandoor 2.7.9 verwendet bestehende gleichnamige Lebensmittel/Einheiten erneut. Die gesamte Zutatenliste hängt am ersten Zubereitungsschritt und erscheint über Tandoors Zutatenübersicht. Teilmengen bleiben im jeweiligen Anleitungstext; es werden keine Zutatenmengen pro Schritt doppelt angelegt. Mengen „nach Geschmack“ werden mit Tandoors `no_amount` gespeichert, nicht als sichtbare Nullmenge. Gedruckte Zeitspannen stehen in der Beschreibung; eine unbekannte Aufteilung in Arbeits-/Wartezeit wird nicht erfunden.
+
+Die erste gescannte Seite wird als Rezeptbild übertragen. Automatisches Zuschneiden ausschließlich auf das Gericht ist noch nicht enthalten. Die Original-PDF bleibt erhalten. Der Import-Marker `rezeptbruecke:UUID` steht in der Tandoor-Beschreibung zur Wiedererkennung nach Verbindungsabbrüchen.
+
+Nach erfolgreicher Rezeptanlage werden Bild und Archiv verarbeitet. Fehlschläge bei diesen beiden Schritten erzeugen **kein zweites Rezept**; im Verlauf können Bild/Archiv nachgeholt werden. Originale im Eingang werden erst nach überprüfter Archivkopie entfernt; zwischenzeitlich geänderte Originale werden nicht gelöscht. Arbeitskopien bleiben zusätzlich in Appdata erhalten. Leere Scan-Unterordner dürfen manuell entfernt werden.
+
+## Neustarts und Fehler
+
+- Wartende Aufträge laufen nach Neustart weiter.
+- Unterbrochene KI-Erkennung steht auf „fehlgeschlagen“ und muss bewusst erneut gestartet werden, um unbemerkte doppelte API-Kosten zu vermeiden.
+- Unklarer Tandoor-Import (z. B. Timeout nach dem Speichern) wird angehalten. In Tandoor prüfen, ob das Rezept mit dem Marker existiert. Vorhandene Rezept-ID zuordnen oder ausdrücklich bestätigen, dass noch kein Rezept vorhanden ist. Keine automatische Wiederholung eines unklaren POST.
+- Alle Anfragen laufen seriell pro Erkennungsworker; eine einzelne defekte Datei blockiert andere Rezepte nicht. Für große Bestände zuerst wenige Karten testen und das API-Budget beim Anbieter begrenzen.
+- Scan-Ordner muss für UID 99 / GID 100 schreibbar sein. Der Entrypoint passt nur die verwalteten Verzeichnisse an; keine rekursive Eigentumsänderung deiner Sammlung. Bei wechselnder PUID bestehende Appdata-Dateien passend berechtigen.
+
+## Betrieb, Sicherung und Updates
+
+Die Oberfläche verwendet Passwortschutz (HTTP Basic, Benutzer `admin`). Nur im vertrauenswürdigen LAN betreiben; für Zugriff von außen einen HTTPS-Reverse-Proxy oder VPN verwenden. Kein Internet-Portforwarding auf den unverschlüsselten Web-Port. Der Scanner-Ordner ist eine eigene Unraid-Freigabe; Freigaberechte dort einstellen.
+
+API-Schlüssel sind mit AES-256-GCM in SQLite verschlüsselt. Die lokale `secret.key` liegt daneben: Das schützt vor versehentlicher Offenlegung einzelner Datenbankdateien, nicht vor Administratoren mit Zugriff auf das gesamte Appdata. **Appdata einschließlich secret.key gemeinsam sichern**, vorzugsweise bei gestopptem Container. Zusätzlich Archiv und Tandoor sichern. Keine Zugangsdaten in Anwendungslogs.
+
+Updates verwenden die veröffentlichten Images wie oben beschrieben. Hinweise für Maintainer, GitHub Actions und die spätere Community-Applications-Einreichung stehen in [docs/VEROEFFENTLICHUNG.md](docs/VEROEFFENTLICHUNG.md).
+
+## Entwicklung und Prüfung
+
+Node.js 24 und Poppler (`pdfinfo`, `pdftoppm`) erforderlich. Keine npm-Pakete nötig.
+
+```sh
+npm test
+APP_PASSWORD='ein-eigenes-langes-passwort' HOST=127.0.0.1 npm start
+```
+
+Standardmäßig werden `./data` und `./scans` verwendet. Nur für eine lokale Vorschau ohne Anmeldung: `HOST=127.0.0.1 LOCAL_PREVIEW=1 node src/server.js`. Ohne Passwort ist das Binden an andere Interfaces blockiert. Im Container `LOCAL_PREVIEW` nicht setzen.
+
+Technische Referenz für die gezielte API-Anbindung:
+- https://github.com/TandoorRecipes/recipes/blob/2.7.9/cookbook/serializer.py
+- https://github.com/TandoorRecipes/recipes/blob/2.7.9/cookbook/views/api.py
+- https://github.com/TandoorRecipes/recipes/blob/2.7.9/recipes/settings.py
+- https://developers.openai.com/api/docs/guides/images-vision
+
+Der HTTP-Verbindungstest ist kein vollständiger Kompatibilitätstest. Ein echter Import gegen deine Installation und eine echte KI-Anfrage benötigen deine lokal eingetragenen Schlüssel. Details zum tatsächlich ausgeführten Testumfang stehen in `docs/VALIDIERUNG.md`.

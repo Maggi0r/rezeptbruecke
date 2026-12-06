@@ -1,0 +1,59 @@
+name: Test, build and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: rezeptbruecke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate shell scripts
+        run: |
+          bash -n install-unraid.sh scripts/container-smoke.sh
+          sh -n docker-entrypoint.sh
+      - name: Build Linux image
+        run: docker build --pull --label org.opencontainers.image.source=https://github.com/${{ github.repository }} --label org.opencontainers.image.revision=${{ github.sha }} -t rezeptbruecke-ci .
+      - name: Run application tests in Linux
+        run: docker run --rm --entrypoint node -v "$PWD:/suite:ro" -w /suite rezeptbruecke-ci --test --test-concurrency=1 test/*.test.js
+      - name: Smoke test container and persistent settings
+        run: bash scripts/container-smoke.sh rezeptbruecke-ci
+      - name: Validate release version and channels
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          REPOSITORY: ${{ github.repository }}
+        run: docker run --rm --entrypoint node -e RELEASE_TAG -e PRERELEASE -e REPOSITORY -v "$PWD:/suite:ro" -w /suite rezeptbruecke-ci scripts/release-tags.mjs > release-tags.txt
+      - name: Publish tested image to GHCR
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.actor }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          while IFS= read -r tag; do
+            docker tag rezeptbruecke-ci "$tag"
+            docker push "$tag"
+          done < release-tags.txt
+      - name: Result
+        run: |
+          echo '### Containerprüfung erfolgreich' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Linux-Tests, Anmeldung, UID/GID und Erhalt der Einstellungen nach Neustart wurden geprüft.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f release-tags.txt ]; then cat release-tags.txt >> "$GITHUB_STEP_SUMMARY"; fi

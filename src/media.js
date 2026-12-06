@@ -1,0 +1,9 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const exec=promisify(execFile);
+export const MAX_BYTES=25*1024*1024;
+export function fileType(b){if(b.subarray(0,5).toString()==='%PDF-')return '.pdf';if(b[0]===255&&b[1]===216&&b[2]===255)return '.jpg';if(b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))return '.png';if(b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP')return '.webp';throw Error('Nur gültige PDF-, JPEG-, PNG- und WebP-Dateien sind erlaubt.');}
+export async function renderSources(job,dir){const out=path.join(dir,'jobs',job.id);let images=[];for(let i=0;i<job.files.length;i++){const f=job.files[i],source=path.join(out,f.stored);if(f.ext!=='.pdf'){images.push(f.stored);continue;}let info;try{info=(await exec('pdfinfo',[source],{timeout:30000,maxBuffer:1024*1024})).stdout;}catch{throw Error('PDF nicht lesbar oder pdfinfo fehlt. Verschlüsselte/beschädigte PDFs werden nicht verarbeitet.');}const count=Number(info.match(/^Pages:\s+(\d+)/m)?.[1]);if(!count||count>8||images.length+count>8)throw Error('Maximal 8 Seiten pro Rezept erlaubt. Bitte PDF aufteilen.');const prefix=path.join(out,`page-${i}`);await exec('pdftoppm',['-scale-to','2200','-jpeg','-jpegopt','quality=88',source,prefix],{timeout:120000,maxBuffer:1024*1024});const rendered=(await fs.readdir(out)).filter(n=>n.startsWith(`page-${i}-`)&&n.endsWith('.jpg')).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));if(rendered.length!==count)throw Error('PDF-Seiten konnten nicht vollständig gerendert werden.');images.push(...rendered);}if(images.length>8)throw Error('Maximal 8 Seiten/Bilder pro Rezept erlaubt.');return images;}
+export const mime=ext=>({'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'}[ext]||'application/octet-stream');

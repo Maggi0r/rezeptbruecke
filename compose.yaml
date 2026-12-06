@@ -1,0 +1,18 @@
+services:
+  rezeptbruecke:
+    image: ghcr.io/maggi0r/rezeptbruecke:beta
+    container_name: rezeptbruecke
+    restart: unless-stopped
+    ports:
+      - "8088:8080"
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:?Bitte APP_PASSWORD in .env setzen (mindestens 12 Zeichen)}
+      PUID: "99"
+      PGID: "100"
+      SCAN_STABLE_SECONDS: "30"
+    volumes:
+      - /mnt/user/appdata/rezeptbruecke:/data
+      - /mnt/user/Rezepte:/scans
+    stop_grace_period: 4m
+    security_opt:
+      - no-new-privileges:true

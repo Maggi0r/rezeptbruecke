@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunityApplications>
+  <Profile>Rezeptbrücke: Rezeptkarten aus einem Scan-Ordner per KI erkennen, im Browser prüfen und nach Freigabe in Tandoor Recipes importieren. Beta-Testphase. Support und Fehlerberichte: https://github.com/Maggi0r/rezeptbruecke/issues</Profile>
+  <Icon>https://raw.githubusercontent.com/Maggi0r/rezeptbruecke/main/icon.svg</Icon>
+  <WebPage>https://github.com/Maggi0r/rezeptbruecke</WebPage>
+</CommunityApplications>

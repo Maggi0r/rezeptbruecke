@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Container version="2">
+  <Name>rezeptbruecke</Name>
+  <Repository>ghcr.io/maggi0r/rezeptbruecke:beta</Repository>
+  <Registry>https://github.com/Maggi0r/rezeptbruecke/pkgs/container/rezeptbruecke</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Overview>Beta: Rezeptkarten aus einem Scan-Ordner automatisch per OpenAI erkennen, im Browser prüfen und erst nach Freigabe mit einzelnen Zutaten und Schritten in Tandoor 2.7.9 importieren. OpenAI-API-Nutzung kann Kosten verursachen. Vorder- und Rückseite als gemeinsame PDF scannen. Scan-Eingang und Archiv werden automatisch angelegt.</Overview>
+  <Category>Tools:</Category>
+  <Support>https://github.com/Maggi0r/rezeptbruecke/issues</Support>
+  <Project>https://github.com/Maggi0r/rezeptbruecke</Project>
+  <Icon>https://raw.githubusercontent.com/Maggi0r/rezeptbruecke/main/icon.svg</Icon>
+  <TemplateURL>https://raw.githubusercontent.com/Maggi0r/rezeptbruecke/main/templates/rezeptbruecke.xml</TemplateURL>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <ExtraParams>--stop-timeout 240 --security-opt no-new-privileges:true</ExtraParams>
+  <Config Name="Weboberfläche" Target="8080" Default="8088" Mode="tcp" Description="Port für die Weboberfläche" Type="Port" Display="always" Required="true" Mask="false">8088</Config>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/rezeptbruecke" Mode="rw" Description="Datenbank, Schlüssel und Arbeitskopien. Gemeinsam sichern." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/rezeptbruecke</Config>
+  <Config Name="Rezepte" Target="/scans" Default="/mnt/user/Rezepte" Mode="rw" Description="Enthält Scan-Eingang und Archiv" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/Rezepte</Config>
+  <Config Name="Web-Passwort" Target="APP_PASSWORD" Default="" Mode="" Description="Mindestens 12 Zeichen. Benutzername: admin" Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Unraid nobody" Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Unraid users" Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+  <Config Name="Scan-Ruhezeit" Target="SCAN_STABLE_SECONDS" Default="30" Mode="" Description="Dateien müssen so lange unverändert sein. Bei langsamen Scannern erhöhen." Type="Variable" Display="advanced" Required="true" Mask="false">30</Config>
+</Container>

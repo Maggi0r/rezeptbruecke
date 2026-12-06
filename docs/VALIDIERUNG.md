@@ -1,0 +1,42 @@
+# Prüfstand vom 6. Dezember 2026
+
+## Automatisierte Anwendungsprüfungen
+
+18 Tests erfolgreich mit Node.js 24.22.3 unter Windows. Befehl: `node --test --test-concurrency=1 test/*.test.js`.
+
+Geprüft sind eigene Portionsspalten, Tandoors `no_amount`, Feldlängen, vollständige Erhaltung langer Beschreibungen, ungültige Daten, Dateiduplikate, Scan-Ruhezeit, Gruppierung von Bildern, temporäre Scandateien, Neustartbehandlung, Importfreigabe, Archivkopien, Erhalt geänderter Originale, Bildfehler nach erfolgreichem Import, unklare POST-Ergebnisse, Schutz gegen veraltete Entwürfe, API-Anfrageformate, KI-Antwortvalidierung, verschlüsselte Einstellungen, HTTP-Anmeldung, CSRF-Schutz und Geheimnisfilterung.
+
+Tandoor und OpenAI werden dabei simuliert. Diese Tests bestätigen den eigenen Ablauf und die erwarteten Requests, nicht die tatsächlichen Antworten eines installierten Tandoor oder KI-Anbieters.
+
+## HelloFresh-PDF und Oberfläche
+
+Die zweitseitige Nutzer-Test-PDF wurde mit dem produktiven Poppler-Aufruf lokal gerendert. Beide Seiten wurden in der Prüfoberfläche angezeigt. Ein zuvor visuell gelesener Entwurf wurde lokal eingespielt und ausdrücklich als manuell übernommener Testentwurf markiert. Er ist nicht Teil des Installationspakets.
+
+Im Browser geprüft: Öffnen des Auftrags, Originalseitenwechsel, Zutaten/Anleitung, Wechsel von zwei auf vier Personen, unveränderte Kartenmenge 750 g Kartoffeln bei vier Personen und Speichern des Entwurfs. Darstellung im schmalen Browserfenster visuell kontrolliert.
+
+## Tandoor-Zielversion
+
+Request-Felder, Zeichenlimits, Bearer-Authentifizierung, verschachtelte Zutaten/Schritte und Bild-Endpunkt anhand der Quelldateien des Tags **2.7.9** abgeglichen. Der erste Bild-Upload verwendet `PUT /api/recipe/{id}/image/`, die Rezeptanlage `POST /api/recipe/`.
+
+## Noch auf der Zielumgebung zu prüfen
+
+- Docker-Build, Entrypoint und Containerstart auf Unraid: auf diesem Windows-Arbeitsplatz ist kein Docker verfügbar. Unraid-Template ist als XML eingelesen worden; ein tatsächlicher Docker-/Unraid-Test steht aus.
+- Tatsächliche OpenAI-Erkennung der Karte: kein API-Schlüssel hinterlegt, daher keine Anfrage gesendet und keine Qualität der automatischen Erkennung behauptet.
+- Tatsächlicher Import samt Rezeptbild in Tandoor 2.7.9: keine Adresse/Zugangsdaten hinterlegt, daher noch kein Live-Import.
+- Scanner-SMB-Zugriff und tatsächliches Schreibverhalten des Scanners: am Scanner und auf Unraid einzurichten.
+
+## Empfohlener erster Abnahmelauf
+
+1. Installer auf Unraid starten und Container-Health prüfen.
+2. Tandoor-Verbindung einrichten und Lesetest ausführen.
+3. OpenAI konfigurieren, Scan-Ordner aktivieren, genau eine Test-PDF hineinkopieren.
+4. Nach Erkennung Original, Portionsspalte, sämtliche Zutaten und sechs Schritte vergleichen.
+5. Nach Freigabe in Tandoor Zutatenübersicht, Mengen, Anleitung und Bild prüfen.
+6. Original im Archiv und leeren Scan-Eingang kontrollieren. Dieselbe Datei nochmals in den Eingang legen: kein zweiter KI-Auftrag/Import.
+7. Container neu starten: gespeicherte Einstellungen und Historie bleiben erhalten.
+
+Erst nach diesem Abnahmelauf die eigene Sammlung stapelweise verarbeiten.
+
+## GitHub-Veröffentlichung vorbereitet
+
+Zusätzlich drei Tests für versionierte GHCR-Tags, Beta-/Stable-Trennung und das Abweisen widersprüchlicher Releaseangaben bestanden. Build-Workflow und Container-Smoke-Test sind vorbereitet, aber vor dem ersten erfolgreichen Actions-Lauf noch nicht auf GitHub ausgeführt. Installer und Template verwenden künftig das veröffentlichte Beta-Image. Das bisherige ZIP für lokalen Image-Bau entspricht dem älteren Entwicklungsstand.

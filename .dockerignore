@@ -1,0 +1,8 @@
+*
+!package.json
+!LICENSE
+!src/
+!src/**
+!public/
+!public/**
+!docker-entrypoint.sh

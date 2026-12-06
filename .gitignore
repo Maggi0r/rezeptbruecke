@@ -1,0 +1,12 @@
+data/
+scans/
+.env
+*.zip
+tmp/
+node_modules/
+release-tags.txt
+*.sqlite*
+secret.key
+.env.*
+!.env.example
+*.pdf
