@@ -1,4 +1,4 @@
-# Rezeptbrücke 0.1.0-beta.1
+# Rezeptbrücke 0.2.0-beta.1
 
 Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
 
@@ -10,7 +10,7 @@ Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und na
 4. `http://UNRAID-IP:8088` öffnen. Benutzername **admin**, Passwort wie bei der Installation.
 5. Unter **Einrichtung** die Tandoor-Basisadresse (ohne `/api`), einen API-Schlüssel mit Lese-/Schreibrechten im richtigen Space und einen OpenAI-API-Schlüssel eintragen. Schlüssel nicht in Chats oder Screenshots veröffentlichen.
 6. Einstellungen speichern und **Gespeicherte Verbindung prüfen** anklicken. Das prüft lesenden Zugriff; der erste freigegebene Import prüft die tatsächlichen Schreibrechte.
-7. Bildübermittlung an OpenAI bestätigen und Scan-Ordnerüberwachung aktivieren. Das Modell `gpt-4.1-mini` ist voreingestellt und austauschbar gegen ein verfügbares bildfähiges Chat-Completions-Modell mit JSON-Modus.
+7. Bildübermittlung an OpenAI bestätigen und Scan-Ordnerüberwachung aktivieren. Bei neuen Installationen ist `gpt-6-luna` voreingestellt (bestehende Einstellungen bleiben erhalten) und austauschbar gegen ein verfügbares bildfähiges Chat-Completions-Modell mit JSON-Modus.
 
 Standardordner:
 
@@ -43,6 +43,10 @@ In Unraid nach Updates suchen und den Container aktualisieren. Bei Compose `dock
 
 Quellcode und Releases: https://github.com/Maggi0r/rezeptbruecke
 
+## Direkt vom Scanner
+
+Der Bereich **Direkt scannen** unterstützt eSCL-/WSD-Netzwerkscanner sowie mit NAPS2 freigegebene PC-Scanner. Gerät suchen, angebotene Optionen wählen und Seiten sammeln. Erst **Diese Seiten als Rezept erkennen** startet die KI. Einrichtung, Grenzen der automatischen Suche im Docker-Netzwerk und Bilddrehung: [Scanner-Anleitung](docs/SCANNER.md).
+
 ## Scan-Regeln
 
 - **Eine mehrseitige PDF pro Rezept** ist der einfachste Weg. Vorder-/Rückseite gemeinsam scannen.
@@ -60,7 +64,7 @@ Die KI erzeugt für jede gelesene Portionsspalte eine vollständige Variante. Zu
 
 Zutaten werden als einzelne Einträge mit Menge, Einheit und Lebensmittel übergeben. Tandoor 2.7.9 verwendet bestehende gleichnamige Lebensmittel/Einheiten erneut. Die gesamte Zutatenliste hängt am ersten Zubereitungsschritt und erscheint über Tandoors Zutatenübersicht. Teilmengen bleiben im jeweiligen Anleitungstext; es werden keine Zutatenmengen pro Schritt doppelt angelegt. Mengen „nach Geschmack“ werden mit Tandoors `no_amount` gespeichert, nicht als sichtbare Nullmenge. Gedruckte Zeitspannen stehen in der Beschreibung; eine unbekannte Aufteilung in Arbeits-/Wartezeit wird nicht erfunden.
 
-Die erste gescannte Seite wird als Rezeptbild übertragen. Automatisches Zuschneiden ausschließlich auf das Gericht ist noch nicht enthalten. Die Original-PDF bleibt erhalten. Der Import-Marker `rezeptbruecke:UUID` steht in der Tandoor-Beschreibung zur Wiedererkennung nach Verbindungsabbrüchen.
+Bei neuen Erkennungen schlägt die KI die Deckblattseite und ihre Ausrichtung vor. Eine gedrehte JPEG-Kopie wird als Tandoor-Bild übertragen und kann vor der Freigabe manuell korrigiert werden. Bestehende Entwürfe ohne Vorschlag verwenden zunächst die erste Seite. Automatisches Zuschneiden ausschließlich auf das Gericht ist noch nicht enthalten. Die Original-PDF bleibt erhalten. Der Import-Marker `rezeptbruecke:UUID` steht in der Tandoor-Beschreibung zur Wiedererkennung nach Verbindungsabbrüchen.
 
 Nach erfolgreicher Rezeptanlage werden Bild und Archiv verarbeitet. Fehlschläge bei diesen beiden Schritten erzeugen **kein zweites Rezept**; im Verlauf können Bild/Archiv nachgeholt werden. Originale im Eingang werden erst nach überprüfter Archivkopie entfernt; zwischenzeitlich geänderte Originale werden nicht gelöscht. Arbeitskopien bleiben zusätzlich in Appdata erhalten. Leere Scan-Unterordner dürfen manuell entfernt werden.
 

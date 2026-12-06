@@ -34,14 +34,15 @@ jobs:
       - name: Smoke test container and persistent settings
         run: bash scripts/container-smoke.sh rezeptbruecke-ci
       - name: Validate release version and channels
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish beta]'))
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PRERELEASE: ${{ github.event.release.prerelease }}
           REPOSITORY: ${{ github.repository }}
-        run: docker run --rm --entrypoint node -e RELEASE_TAG -e PRERELEASE -e REPOSITORY -v "$PWD:/suite:ro" -w /suite rezeptbruecke-ci scripts/release-tags.mjs > release-tags.txt
+          PUBLISH_BETA: ${{ github.event_name == 'push' }}
+        run: docker run --rm --entrypoint node -e RELEASE_TAG -e PRERELEASE -e REPOSITORY -e PUBLISH_BETA -v "$PWD:/suite:ro" -w /suite rezeptbruecke-ci scripts/release-tags.mjs > release-tags.txt
       - name: Publish tested image to GHCR
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish beta]'))
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.actor }}

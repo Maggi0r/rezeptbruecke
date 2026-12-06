@@ -1,13 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
-import {fileType,MAX_BYTES,renderSources} from './media.js';
+import {fileType,MAX_BYTES,renderSources,makeCover} from './media.js';
 import {extractRecipe,Tandoor} from './clients.js';
 import {validateRecipe,toTandoor} from './recipe.js';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const supported=n=>/\.(pdf|jpe?g|png|webp)$/i.test(n);
 export class Engine{
-  constructor(store,{scanDir,stableMs=30000,extract=extractRecipe,render=renderSources,tandoor=c=>new Tandoor(c)}={}){this.store=store;this.scanDir=scanDir;this.stableMs=stableMs;this.extract=extract;this.render=render;this.tandoor=tandoor;this.seen=new Map();this.locks=new Set();this.busy=false;this.scanning=false;this.scanError='';}
+  constructor(store,{scanDir,stableMs=30000,extract=extractRecipe,render=renderSources,cover=makeCover,tandoor=c=>new Tandoor(c)}={}){this.store=store;this.scanDir=scanDir;this.stableMs=stableMs;this.extract=extract;this.render=render;this.makeCover=cover;this.tandoor=tandoor;this.seen=new Map();this.locks=new Set();this.busy=false;this.scanning=false;this.scanError='';}
   async init(){await fs.mkdir(path.join(this.scanDir,'Scan-Eingang'),{recursive:true});await fs.mkdir(path.join(this.scanDir,'Archiv'),{recursive:true});await fs.mkdir(path.join(this.store.dir,'jobs'),{recursive:true});this.store.recover();}
   async enqueue(files){
     if(!files.length||files.length>8)throw Error('Pro Rezept sind 1 bis 8 Dateien erlaubt.');
@@ -33,17 +33,18 @@ export class Engine{
     }catch(e){this.scanError='Scan-Ordner nicht erreichbar: '+e.message;}finally{this.scanning=false;}
   }
   async processNext(){if(this.busy)return;const config=this.store.config();if(!config.aiKey||!config.consent)return;const job=this.store.all().reverse().find(j=>j.status==='queued');if(!job)return;this.busy=true;job.status='processing';job.error='';this.store.put(job);
-    try{job.images=await this.render(job,this.store.dir);this.store.put(job);const result=await this.extract(config,job.images.map(n=>path.join(this.store.dir,'jobs',job.id,n)));job.recipe=validateRecipe(result.recipe);job.usage=result.usage;job.selectedServings=job.recipe.variants[0].servings;job.revision++;job.status='review';}
+    try{job.images=await this.render(job,this.store.dir);this.store.put(job);const result=await this.extract(config,job.images.map(n=>path.join(this.store.dir,'jobs',job.id,n)));job.recipe=validateRecipe(result.recipe);job.usage=result.usage;if(result.cover){try{job.cover=await this.makeCover(job,this.store.dir,result.cover);}catch(e){job.recipe.warnings.push(e.message+' Bitte vor dem Import korrigieren.');}}job.selectedServings=job.recipe.variants[0].servings;job.revision++;job.status='review';}
     catch(e){job.status='error';job.error=e.message;}finally{this.store.put(job);this.busy=false;}
   }
   get(id){const j=this.store.get(id);if(!j)throw Error('Auftrag nicht gefunden.');return j;}
-  save(id,recipe,servings,revision){const j=this.get(id);if(j.status!=='review')throw Error('Nur prüfbare Entwürfe können geändert werden.');if(j.revision!==revision)throw Error('Entwurf wurde zwischenzeitlich geändert. Bitte neu öffnen.');validateRecipe(recipe);if(!recipe.variants.some(v=>v.servings===servings))throw Error('Ungültige Portionswahl.');j.recipe=recipe;j.selectedServings=servings;j.revision++;return this.store.put(j);}
+  async setCover(id,selection,revision){if(this.locks.has(id))throw Error('Auftrag wird bearbeitet.');const j=this.get(id);if(j.status!=='review'||j.revision!==revision)throw Error('Entwurf vor Bildänderung neu laden.');this.locks.add(id);try{j.cover=await this.makeCover(j,this.store.dir,selection);j.revision++;return this.store.put(j);}finally{this.locks.delete(id);}}
+  save(id,recipe,servings,revision){if(this.locks.has(id))throw Error('Auftrag wird bearbeitet.');const j=this.get(id);if(j.status!=='review')throw Error('Nur prüfbare Entwürfe können geändert werden.');if(j.revision!==revision)throw Error('Entwurf wurde zwischenzeitlich geändert. Bitte neu öffnen.');validateRecipe(recipe);if(!recipe.variants.some(v=>v.servings===servings))throw Error('Ungültige Portionswahl.');j.recipe=recipe;j.selectedServings=servings;j.revision++;return this.store.put(j);}
   retry(id){const j=this.get(id);if(j.status!=='error')throw Error('Nur fehlgeschlagene Erkennungen können erneut gestartet werden.');j.status='queued';j.error='';return this.store.put(j);}
   async approve(id,revision){if(this.locks.has(id))throw Error('Import läuft bereits.');const j=this.get(id);if(j.status!=='review'||j.revision!==revision)throw Error('Entwurf vor dem Import neu laden und prüfen.');const client=this.tandoor(this.store.config());const marker='rezeptbruecke:'+j.id;const payload=toTandoor(j.recipe,j.selectedServings,marker);this.locks.add(id);j.status='importing';j.importTarget=client.base;j.error='';this.store.put(j);
     try{const result=await client.create(payload);j.tandoorId=result.id;j.tandoorUrl=client.link(result.id);j.status='imported';this.store.put(j);await this.finish(j,client);return j;}
     catch(e){if(!j.tandoorId){j.status=e.definite?'review':'uncertain';j.error=e.message+(e.definite?'':' Vor Wiederholung in Tandoor den Marker '+marker+' prüfen.');this.store.put(j);}throw e;}finally{this.locks.delete(id);}
   }
-  async finish(j,client){const errors=[];if(j.images.length&&!j.imageDone){try{await client.image(j.tandoorId,path.join(this.store.dir,'jobs',j.id,j.images[0]));j.imageDone=true;}catch{errors.push('Rezept gespeichert, Bildübertragung fehlgeschlagen.');}}
+  async finish(j,client){const errors=[];if(j.images.length&&!j.imageDone){try{await client.image(j.tandoorId,path.join(this.store.dir,'jobs',j.id,j.cover?.image||j.images[0]));j.imageDone=true;}catch{errors.push('Rezept gespeichert, Bildübertragung fehlgeschlagen.');}}
     try{await this.archive(j);}catch{errors.push('Rezept gespeichert, Archivierung fehlgeschlagen. Original und Arbeitskopie bleiben erhalten.');}j.status='imported';j.error=errors.join(' ');this.store.put(j);return j;}
   async finalize(id){if(this.locks.has(id))throw Error('Auftrag wird bereits bearbeitet.');const j=this.get(id);if(j.status!=='imported')throw Error('Rezept ist noch nicht importiert.');const c=this.tandoor(this.store.config());if(c.base!==j.importTarget)throw Error('Tandoor-Adresse wurde geändert. Zuerst ursprüngliche Verbindung wiederherstellen.');this.locks.add(id);try{return await this.finish(j,c);}finally{this.locks.delete(id);}}
   async archive(j){if(j.archiveDone)return;const destination=path.join(this.scanDir,'Archiv',j.id);await fs.mkdir(destination,{recursive:true});for(let i=0;i<j.files.length;i++){const f=j.files[i],safeName=`${i+1}-${f.name.replace(/[^\p{L}\p{N}._ -]/gu,'_')}`,target=path.join(destination,safeName);const source=path.join(this.store.dir,'jobs',j.id,f.stored);try{await fs.copyFile(source,target,1);}catch(e){if(e.code!=='EEXIST')throw e;}if(hash(await fs.readFile(target))!==f.hash)throw Error('Archivkopie stimmt nicht mit Original überein.');

@@ -18,6 +18,10 @@ Diese Konfiguration allein bedeutet nicht, dass das Repository oder die Images b
 5. Unter GitHub Packages die Sichtbarkeit dieses Pakets auf **Public** stellen, falls sie anfangs Private ist. Ein öffentliches Repository macht ein neues Paket nicht automatisch öffentlich. Danach auf einem nicht angemeldeten Rechner `docker pull ghcr.io/maggi0r/rezeptbruecke:beta` prüfen.
 6. Beta auf Unraid installieren und den Abnahmelauf in `VALIDIERUNG.md` durchführen. Erst danach die stabile Veröffentlichung und die App-Katalogeinreichung vorbereiten.
 
+## Beta-Updates direkt aus GitHub
+
+Ein Main-Commit mit dem ausdrücklichen Marker `[publish beta]` veröffentlicht nach bestandenen Prüfungen das getestete Image mit der Beta-Version aus `package.json` und dem Tag `beta`. Dafür muss eine neue `X.Y.Z-beta.N`-Version gesetzt sein; stabile Versionen werden über diesen Weg abgewiesen. Normale Main-Commits und Pull Requests veröffentlichen weiterhin nichts. Eine zusätzliche GitHub-Release-Erstellung ist für diesen Beta-Weg nicht nötig. Unraid-Nutzer mit `:beta` erhalten das Image über **Nach Updates suchen → Aktualisieren**. Automatische Benachrichtigungen hängen von den Updateprüfungs-/Benachrichtigungseinstellungen ihres Unraid-Servers ab.
+
 ## Reguläre Releases
 
 Version in `package.json`, API-Status und Oberflächenanzeige erhöhen, Changelog ergänzen und Tests bestehen lassen. Anschließend auf dem geprüften Commit ein reguläres Release `vX.Y.Z` veröffentlichen. Dieses erzeugt die feste Version und aktualisiert `stable`, nicht `beta`.

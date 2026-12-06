@@ -1,5 +1,5 @@
 FROM node:24-bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils gosu ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils gosu ca-certificates sane-utils sane-airscan avahi-daemon dbus python3-pil && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json ./
 COPY LICENSE ./
