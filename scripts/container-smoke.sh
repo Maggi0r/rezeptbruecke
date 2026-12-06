@@ -20,6 +20,9 @@ done
 curl --silent --show-error --fail -u "admin:$password" -H 'Content-Type: application/json' -H 'X-Rezeptbruecke: 1' -d '{"model":"smoke-model","scanEnabled":false}' "$url/api/config"
 docker exec "$name" node -e "const fs=require('node:fs');const s=fs.readFileSync('/proc/1/status','utf8');if(!/^Uid:\\s+99\\s/m.test(s)||!/^Gid:\\s+100\\s/m.test(s))process.exit(1)"
 docker restart "$name" >/dev/null
+# Docker may assign a different ephemeral host port after a restart.
+port=$(docker port "$name" 8080/tcp | sed 's/.*://')
+url="http://127.0.0.1:$port"
 for attempt in $(seq 1 30); do
   if curl --silent --fail -u "admin:$password" "$url/api/config" | grep -q '"model":"smoke-model"'; then exit 0; fi
   sleep 1
