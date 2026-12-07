@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.2.0-beta.2
+
+- Scanner-Erkennung: konfigurierter PUID/PGID wird vor dem D-Bus-Start als Containerkonto aufgelöst bzw. angelegt. Avahi-Laufzeitverzeichnisse erhalten passende Zugriffsrechte; Appdata bleibt mit restriktiver Dateimaske geschützt. Der App-Prozess läuft weiterhin unter PUID/PGID.
+- Avahi-Zugriffsfehler werden in der Oberfläche gemeldet statt als leere Geräteliste ausgegeben.
+- Container-Healthcheck verwendet den eingestellten Web-Port auch bei Host-Netzwerkbetrieb.
+- Zusätzliche Linux-Containerprüfungen für den bisherigen Avahi-Fehler, Standard-/benutzerdefinierte IDs und Container-Neustart. Kein physischer Scanner für diese Prüfungen erforderlich.
+
 ## 0.2.0-beta.1
 
 - Direkter Scanbereich mit SANE-AirScan: Netzwerkscanner suchen, Papierquelle, Farbmodus und Auflösung wählen; manuelle eSCL-/WSD-Endpunktadresse und NAPS2-Freigaben werden unterstützt.

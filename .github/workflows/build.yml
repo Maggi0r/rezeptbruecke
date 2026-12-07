@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Validate shell scripts
         run: |
-          bash -n install-unraid.sh scripts/container-smoke.sh
+          bash -n install-unraid.sh scripts/container-smoke.sh scripts/scanner-smoke.sh
           sh -n docker-entrypoint.sh
       - name: Build Linux image
         run: docker build --pull --label org.opencontainers.image.source=https://github.com/${{ github.repository }} --label org.opencontainers.image.revision=${{ github.sha }} -t rezeptbruecke-ci .
@@ -33,6 +33,12 @@ jobs:
         run: docker run --rm --entrypoint node -v "$PWD:/suite:ro" -w /suite rezeptbruecke-ci --test --test-concurrency=1 test/*.test.js
       - name: Smoke test container and persistent settings
         run: bash scripts/container-smoke.sh rezeptbruecke-ci
+      - name: Reproduce previous scanner permission failure
+        run: bash scripts/scanner-smoke.sh ghcr.io/maggi0r/rezeptbruecke:0.2.0-beta.1 denied
+      - name: Check scanner access with default and custom user IDs
+        run: |
+          bash scripts/scanner-smoke.sh rezeptbruecke-ci success
+          bash scripts/scanner-smoke.sh rezeptbruecke-ci success 12345 12346
       - name: Validate release version and channels
         if: github.event_name == 'release' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish beta]'))
         env:
