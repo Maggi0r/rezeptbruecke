@@ -16,7 +16,7 @@
   <Config Name="Weboberfläche" Target="8080" Default="8088" Mode="tcp" Description="Port für die Weboberfläche" Type="Port" Display="always" Required="true" Mask="false">8088</Config>
   <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/rezeptbruecke" Mode="rw" Description="Datenbank, Schlüssel und Arbeitskopien. Gemeinsam sichern." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/rezeptbruecke</Config>
   <Config Name="Rezepte" Target="/scans" Default="/mnt/user/Rezepte" Mode="rw" Description="Enthält Scan-Eingang und Archiv" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/Rezepte</Config>
-  <Config Name="Web-Passwort" Target="APP_PASSWORD" Default="" Mode="" Description="Mindestens 12 Zeichen. Benutzername: admin" Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Web-Passwort" Target="APP_PASSWORD" Default="" Mode="" Description="12 bis 256 Zeichen. Initiales Passwort für admin; spätere Änderungen in der Benutzerverwaltung." Type="Variable" Display="always" Required="true" Mask="true"/>
   <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Unraid nobody" Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
   <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Unraid users" Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
   <Config Name="Scan-Ruhezeit" Target="SCAN_STABLE_SECONDS" Default="30" Mode="" Description="Dateien müssen so lange unverändert sein. Bei langsamen Scannern erhöhen." Type="Variable" Display="advanced" Required="true" Mask="false">30</Config>

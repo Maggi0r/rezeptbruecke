@@ -1,4 +1,4 @@
-# Rezeptbrücke 0.2.0-beta.2
+# Rezeptbrücke 0.3.0-beta.1
 
 Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
 
@@ -78,7 +78,7 @@ Nach erfolgreicher Rezeptanlage werden Bild und Archiv verarbeitet. Fehlschläge
 
 ## Betrieb, Sicherung und Updates
 
-Die Oberfläche verwendet Passwortschutz (HTTP Basic, Benutzer `admin`). Nur im vertrauenswürdigen LAN betreiben; für Zugriff von außen einen HTTPS-Reverse-Proxy oder VPN verwenden. Kein Internet-Portforwarding auf den unverschlüsselten Web-Port. Der Scanner-Ordner ist eine eigene Unraid-Freigabe; Freigaberechte dort einstellen.
+Die Oberfläche verwendet eine eigene Anmeldeseite mit Benutzern und Rollen. Beim ersten Start nach dem Update wird `admin` mit dem bisherigen `APP_PASSWORD` angelegt. Bestehende Einstellungen, Rezepte und Scans bleiben erhalten. Danach werden Passwörter in der Benutzerverwaltung geändert; eine Änderung von `APP_PASSWORD` allein überschreibt kein bestehendes Konto. Nur im vertrauenswürdigen LAN betreiben; für Zugriff von außen einen HTTPS-Reverse-Proxy oder VPN verwenden. Kein Internet-Portforwarding auf den unverschlüsselten Web-Port. Der Scanner-Ordner ist eine eigene Unraid-Freigabe; Freigaberechte dort einstellen.
 
 API-Schlüssel sind mit AES-256-GCM in SQLite verschlüsselt. Die lokale `secret.key` liegt daneben: Das schützt vor versehentlicher Offenlegung einzelner Datenbankdateien, nicht vor Administratoren mit Zugriff auf das gesamte Appdata. **Appdata einschließlich secret.key gemeinsam sichern**, vorzugsweise bei gestopptem Container. Zusätzlich Archiv und Tandoor sichern. Keine Zugangsdaten in Anwendungslogs.
 
@@ -102,3 +102,16 @@ Technische Referenz für die gezielte API-Anbindung:
 - https://developers.openai.com/api/docs/guides/images-vision
 
 Der HTTP-Verbindungstest ist kein vollständiger Kompatibilitätstest. Ein echter Import gegen deine Installation und eine echte KI-Anfrage benötigen deine lokal eingetragenen Schlüssel. Details zum tatsächlich ausgeführten Testumfang stehen in `docs/VALIDIERUNG.md`.
+
+## Anmeldung und Benutzerverwaltung ab 0.3
+
+- **Administrator:** Einrichtung, Tandoor-/KI-Schlüssel, Scanner-Konfiguration und Benutzerverwaltung sowie alle Importfunktionen.
+- **Benutzer:** Upload, direkter Scan, Prüfung, Import und gemeinsamer Importverlauf. Einrichtung und Benutzerverwaltung sind auch auf API-Ebene gesperrt.
+- Im Adminbereich lassen sich Benutzer anlegen, Rollen ändern, Zugänge deaktivieren und Passwörter zurücksetzen (12–256 Zeichen). Änderungen beenden bestehende Sitzungen des betroffenen Kontos. Das eigene Administratorkonto kann nicht deaktiviert oder herabgestuft werden; mindestens ein aktiver Administrator bleibt erhalten.
+- Die gemeinsame Bibliothek und der gemeinsame Scannerentwurf sind für alle angemeldeten Benutzer sichtbar. Es gibt keine getrennten Tandoor-Konten oder privaten Rezeptbibliotheken.
+- Anmeldungen bleiben bis zu sieben Tage bestehen, auch nach einem Container-Neustart. Abmelden beendet die aktuelle Sitzung. Passwörter werden mit scrypt und individuellem Salt gehasht, Sitzungstoken nur gehasht gespeichert. Loginversuche werden begrenzt.
+- Bei Betrieb ausschließlich hinter einem HTTPS-Reverse-Proxy zusätzlich `SESSION_COOKIE_SECURE=1` setzen. Der lokale HTTP-Zugriff kann dann keine Anmeldung mehr behalten.
+
+**Administrator-Passwort vergessen:** In der Unraid-Container-Konsole `node /app/src/reset-admin.js` ausführen. Dadurch erhält das Konto `admin` das aktuell im Container hinterlegte `APP_PASSWORD` und wird wieder aktiviert. Andere Benutzer und Rezeptdaten bleiben erhalten. Eine Änderung der Unraid-Variablen erfordert vorher ein Neuerstellen des Containers über „Anwenden“. Keine Datenbankdateien löschen.
+
+Der Importverlauf zeigt kompakte, responsive Karten mit Herkunft **Webscan**, **Upload** oder **Scanordner** und Importdatum. Bei Altbeständen ohne gespeicherte Herkunft steht **Herkunft unbekannt**; vorhandene Scanordner-Pfade erlauben weiterhin eine eindeutige Zuordnung. Ohne historisches Importdatum wird das Eingangsdatum ausdrücklich als solches angezeigt.

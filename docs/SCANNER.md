@@ -8,7 +8,7 @@ Unter **Direkt scannen → Scanner suchen** ein Gerät wählen. Die App liest di
 
 Für eine Rezeptkarte auf dem Flachbett eine Seite scannen, Karte wenden und erneut scannen. Im Einzug die genaue Anzahl **Bildseiten** angeben: zwei Blätter im Duplexmodus ergeben vier Bildseiten. Duplex nur wählen, wenn das Gerät eine entsprechende Quelle anbietet. Ein Fehler oder leerer Einzug verwirft den unvollständigen aktuellen Scanversuch, bereits gespeicherte Seiten bleiben erhalten. Maximal acht Seiten und 25 MiB pro Rezept. Ein Auftrag darf genau ein Rezept enthalten.
 
-Die Scanseiten zunächst prüfen, falsche Seiten entfernen und **Diese Seiten als Rezept erkennen** anklicken. Erst dann startet die KI. Die Freigabe nach Tandoor bleibt ein eigener manueller Schritt. Der Scanentwurf ist gemeinsam sichtbar für alle Browser mit dem Instanz-Passwort. Eine getrennte Mehrbenutzerverwaltung ist nicht enthalten.
+Die Scanseiten zunächst prüfen, falsche Seiten entfernen und **Diese Seiten als Rezept erkennen** anklicken. Erst dann startet die KI. Die Freigabe nach Tandoor bleibt ein eigener manueller Schritt. Der Scanentwurf ist für alle angemeldeten Benutzer gemeinsam sichtbar. Administratoren konfigurieren die Scanner-Verbindung; auch normale Benutzer können verfügbare Geräte auswählen und scannen.
 
 ## Gerät wird nicht gefunden
 

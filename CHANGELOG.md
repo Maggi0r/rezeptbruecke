@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.0-beta.1
+
+- Eigene Anmeldeseite mit persistenten Cookie-Sitzungen und Abmelden statt HTTP-Basic-Fenster. Vorhandenes Container-Passwort wird einmalig als Zugang für admin übernommen.
+- Benutzerverwaltung: Benutzer anlegen, Admin-/Benutzerrolle vergeben, Zugang deaktivieren und Passwort zurücksetzen. Einrichtung und Benutzerverwaltung sind serverseitig Administratoren vorbehalten; gemeinsame Rezeptbibliothek und Scanentwurf bleiben erhalten.
+- Kompakte Importkarten nebeneinander mit Herkunft (Webscan, Upload, Scanordner) und Datum. Altbestände ohne Metadaten werden entsprechend gekennzeichnet.
+- Zusätzliche Tests für Anmeldung, Rechte, Sitzungssperren, Migration und Herkunft.
+
 ## 0.2.0-beta.2
 
 - Scanner-Erkennung: konfigurierter PUID/PGID wird vor dem D-Bus-Start als Containerkonto aufgelöst bzw. angelegt. Avahi-Laufzeitverzeichnisse erhalten passende Zugriffsrechte; Appdata bleibt mit restriktiver Dateimaske geschützt. Der App-Prozess läuft weiterhin unter PUID/PGID.

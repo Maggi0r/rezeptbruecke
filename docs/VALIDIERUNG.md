@@ -46,3 +46,7 @@ Zusätzlich drei Tests für versionierte GHCR-Tags, Beta-/Stable-Trennung und da
 Erweiterte automatisierte Prüfungen decken Geräteoptionen, Adressvalidierung, abgebrochene Scans, persistente Scanseiten, explizite Übernahme in die Warteschlange, Zugriffsschutz der Scanner-Endpunkte, Deckblatt-Auswahl, Revisionsschutz und die Übergabe der gedrehten Kopie an Tandoor ab. Der echte Pillow-Test läuft unter Linux und prüft Drehrichtung, Seitenwahl und Erhalt des Originals. Unter Windows wird nur dieser Linux-Bildtest übersprungen. Der GitHub-Workflow führt vor jeder Veröffentlichung sämtliche Tests und den Neustarttest im gebauten Container aus.
 
 Kein physischer Scanner ist an der Entwicklungsumgebung angeschlossen. Geräteerkennung, tatsächlicher Papiereinzug, Duplex und die Qualität der KI-Ausrichtung müssen auf Unraid mit echten Karten abgenommen werden. Gemeinsamer Scanentwurf statt getrennter Benutzerkonten.
+
+## Anmeldung und Verlauf: 0.3.0-beta.1
+
+Automatisierte HTTP-Prüfungen für Formularanmeldung ohne Basic-Popup, CSRF, Cookie-Sitzungen, Ablauf und Abmelden, Administrator-/Benutzerrechte, Sperren, Passwortwechsel, Rollenwechsel und Loginbegrenzung. Bestandsinstallation, gehashte Kennwörter/Sitzungen, Erhalt nach Neustart und Schutz vor Verlust des letzten Administrators werden geprüft. Die Quellen Upload, Webscan und Scanordner sowie das persistierte Importdatum werden geprüft. Der Container-Smoke-Test meldet sich über das neue Formular-API an und prüft Sitzung und Einstellungen nach Neustart.
