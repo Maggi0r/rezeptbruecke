@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.3.0-beta.2
+
+- Geführter Flachbett-Kartenscan mit Wendeschritt nach erfolgreichem ersten Scan, ausdrücklichem Start der zweiten Seite und fortsetzbarem Entwurf. Fehler/Abbruch erhalten die erste Seite; parallele Browser können keinen veralteten Kartenschritt starten.
+- KI liest Vorder-/Rückseite unabhängig von ihrer Eingangsreihenfolge, ordnet die Anleitung nach Schrittnummern und stellt die erkannte Vorderseite in der Prüfansicht voran. Originale bleiben unverändert; kein zusätzlicher KI-Aufruf.
+
 ## 0.3.0-beta.1
 
 - Eigene Anmeldeseite mit persistenten Cookie-Sitzungen und Abmelden statt HTTP-Basic-Fenster. Vorhandenes Container-Passwort wird einmalig als Zugang für admin übernommen.

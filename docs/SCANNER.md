@@ -39,3 +39,9 @@ Bestätigte Scanseiten bleiben im Entwurf. Eine unterbrochene Scannerbewegung wi
 - https://github.com/alexpevzner/sane-airscan
 - https://www.naps2.com/doc/scanner-sharing
 - https://manpages.debian.org/bookworm/sane-utils/scanimage.1.en.html
+
+## Rezeptkarten wenden
+
+Bei Flachbett den Modus **Rezeptkarte** nutzen: erste Seite scannen, auf den Wendeschritt warten, Karte wenden und **Andere Seite scannen** anklicken. Die erste Seite wird vor dem Dialog gespeichert. Ein Fehler oder Abbruch des zweiten Scans erhält sie; der zweite Scan kann wiederholt werden. Browser-Neuladen und Container-Neustart erhalten den Wendeschritt. **Später fortsetzen** schließt nur den Dialog; **Kartenscan fortsetzen** öffnet ihn wieder. Vor der Erkennung entweder die zweite Seite ergänzen oder ausdrücklich nur die vorhandene Seite behalten. Die KI kann bei fehlender Rückseite einen unvollständigen Scan weiterhin ablehnen.
+
+Einzug und Duplex verwenden den normalen Seitenmodus. Eine versehentlich zuerst gescannte Rückseite ist zulässig: Die KI verarbeitet alle Bilder gemeinsam und die erkannte Vorderseite wird anschließend in der Prüfansicht nach vorn sortiert. Originale bleiben unverändert.

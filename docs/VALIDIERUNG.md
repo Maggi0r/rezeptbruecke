@@ -50,3 +50,7 @@ Kein physischer Scanner ist an der Entwicklungsumgebung angeschlossen. Geräteer
 ## Anmeldung und Verlauf: 0.3.0-beta.1
 
 Automatisierte HTTP-Prüfungen für Formularanmeldung ohne Basic-Popup, CSRF, Cookie-Sitzungen, Ablauf und Abmelden, Administrator-/Benutzerrechte, Sperren, Passwortwechsel, Rollenwechsel und Loginbegrenzung. Bestandsinstallation, gehashte Kennwörter/Sitzungen, Erhalt nach Neustart und Schutz vor Verlust des letzten Administrators werden geprüft. Die Quellen Upload, Webscan und Scanordner sowie das persistierte Importdatum werden geprüft. Der Container-Smoke-Test meldet sich über das neue Formular-API an und prüft Sitzung und Einstellungen nach Neustart.
+
+## Kartenscan: 0.3.0-beta.2
+
+Tests prüfen ersten Scan, gespeicherten Wendeschritt, Wiederaufnahme nach Neustart, Abbruch und Wiederholung der zweiten Seite, ausdrückliches Beenden ohne Rückseite, veraltete Browseraktionen, Flachbett-/Seitenzahlgrenzen und Erkennungsfreigabe. Ein Test mit vertauschten Seiten prüft gemeinsame KI-Eingabe, Zuordnung des Deckblatts, sortierte Vorschau, korrigierten Deckblattindex und Erhalt der Originaldateien. KI-Erkennungsqualität und tatsächliches Wenden am Brother müssen weiterhin mit echten Karten auf dem Server geprüft werden.

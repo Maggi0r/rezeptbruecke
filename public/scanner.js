@@ -1,14 +1,42 @@
 async function scannerAct(button,fn){await act(button,fn);renderScanner(scannerState);}
 let scannerReady=false,scannerState={busy:false,pages:[],error:''},scannerPageKey='';
+let deferredCard='';
+const flatbed=()=>/flatbed|flachbett/i.test($('#scannerSource').value);
+function renderCard(state){
+  const pending=!!state.card,dialog=$('#turnCardDialog');
+  $('#cardMode').disabled=state.busy||pending||!flatbed();
+  const guided=flatbed()&&$('#cardMode').checked;
+  if(guided)$('#scannerCount').value=1;
+  $('#scannerCount').disabled=state.busy||guided||pending;
+  $('#captureScan').disabled=state.busy||pending||!scannerReady||state.pages.length>=(guided?7:8);
+  $('#captureScan').textContent=guided?'Rezeptkarte scannen':'Seite(n) scannen';
+  $('#finishScan').disabled=state.busy||pending||!state.pages.length;
+  $('#resumeCard').hidden=!pending;$('#resumeCard').disabled=state.busy;
+  $('#scanOtherSide').disabled=state.busy||!scannerReady||!flatbed();
+  $('#skipCard').disabled=state.busy;
+  $('#turnCardMessage').textContent=state.busy?'Scanner arbeitet …':state.error||(!scannerReady?'Zum Fortsetzen zunächst den Scanner suchen und auswählen.':!flatbed()?'Zum Fortsetzen bitte die Papierquelle Flachbett auswählen.':'');
+  if(pending&&!state.busy&&!$('#scanner').hidden&&deferredCard!==state.card.firstPage&&!dialog.open)dialog.showModal();
+  if((!pending||state.busy)&&dialog.open)dialog.close();
+}
 function scannerChoices(selector,values,preferred){const select=$(selector);select.replaceChildren();if(!values.length){const option=node('option','Gerätestandard');option.value='';select.append(option);}for(const value of values){const option=node('option',String(value));option.value=value;select.append(option);}if(values.includes(preferred))select.value=preferred;}
 function renderScanner(state){scannerState=state;$('#captureScan').disabled=state.busy||!scannerReady||state.pages.length>=8;$('#cancelScan').disabled=!state.busy;$('#finishScan').disabled=state.busy||!state.pages.length;$('#findScanners').disabled=state.busy;for(const id of ['scannerDevice','scannerSource','scannerMode','scannerResolution','scannerCount'])$('#'+id).disabled=state.busy;
-  $('#scannerMessage').textContent=state.busy?'Scanner arbeitet. Bitte warten; ein Scan kann bis zu drei Minuten dauern.':state.error||`${state.pages.length} Seite(n) im Entwurf. ${scannerReady?'Bereit zum Scannen.':'Scanner suchen und auswählen.'}`;
+  $('#scannerMessage').textContent=state.busy?'Scanner arbeitet. Bitte warten; ein Scan kann bis zu drei Minuten dauern.':state.error||(state.card?'Erste Kartenseite gespeichert. Bitte Karte wenden und die andere Seite scannen.':`${state.pages.length} Seite(n) im Entwurf. ${scannerReady?'Bereit zum Scannen.':'Scanner suchen und auswählen.'}`);
+  renderCard(state);
   const key=JSON.stringify([state.pages,state.busy]);if(key===scannerPageKey)return;scannerPageKey=key;$('#scannerPages').replaceChildren();state.pages.forEach((name,index)=>{const card=node('div',undefined,'scanner-page'),img=node('img');img.src='/api/scanner/page?index='+index+'&v='+encodeURIComponent(name);img.alt='Gescannte Seite '+(index+1);const remove=button('Seite entfernen',async()=>renderScanner(await api('/api/scanner/remove',{index})));remove.disabled=state.busy;card.append(node('strong','Seite '+(index+1)),img,remove);$('#scannerPages').append(card);});
 }
 async function loadScannerOptions(){scannerReady=false;renderScanner(scannerState);const device=$('#scannerDevice').value;if(!device)return;const options=await api('/api/scanner/options',{device});scannerChoices('#scannerSource',options.sources,options.sources.find(s=>/flatbed/i.test(s)));scannerChoices('#scannerMode',options.modes,'Color');scannerChoices('#scannerResolution',options.resolutions,300);scannerReady=true;renderScanner(await api('/api/scanner/state'));}
 $('#findScanners').onclick=()=>scannerAct($('#findScanners'),async()=>{scannerReady=false;const devices=await api('/api/scanner/discover',{});$('#scannerDevice').replaceChildren();if(!devices.length){const empty=node('option','Kein Scanner gefunden');empty.value='';$('#scannerDevice').append(empty);renderScanner(await api('/api/scanner/state'));return;}for(const device of devices){const option=node('option',device.name);option.value=device.id;$('#scannerDevice').append(option);}await loadScannerOptions();});
 $('#scannerDevice').onchange=()=>scannerAct($('#scannerDevice'),loadScannerOptions);
-$('#captureScan').onclick=()=>scannerAct($('#captureScan'),async()=>{renderScanner(await api('/api/scanner/capture',{device:$('#scannerDevice').value,source:$('#scannerSource').value,mode:$('#scannerMode').value,resolution:$('#scannerResolution').value?Number($('#scannerResolution').value):'',count:Number($('#scannerCount').value)}));});
+function captureSettings(cardSide=''){return {device:$('#scannerDevice').value,source:$('#scannerSource').value,mode:$('#scannerMode').value,resolution:$('#scannerResolution').value?Number($('#scannerResolution').value):'',count:cardSide?1:Number($('#scannerCount').value),cardSide,cardId:scannerState.card?.firstPage||''};}
+$('#captureScan').onclick=()=>scannerAct($('#captureScan'),async()=>{deferredCard='';renderScanner(await api('/api/scanner/capture',captureSettings(flatbed()&&$('#cardMode').checked?'first':'')));});
+$('#cardMode').onchange=()=>renderScanner(scannerState);
+$('#scannerSource').onchange=()=>renderScanner(scannerState);
+$('#scanOtherSide').onclick=()=>scannerAct($('#scanOtherSide'),async()=>{deferredCard='';renderScanner(await api('/api/scanner/capture',captureSettings('second')));});
+function deferCard(){deferredCard=scannerState.card?.firstPage||'';$('#turnCardDialog').close();}
+$('#turnCardLater').onclick=deferCard;
+$('#turnCardDialog').addEventListener('cancel',e=>{e.preventDefault();deferCard();});
+$('#resumeCard').onclick=()=>{deferredCard='';renderScanner(scannerState);};
+$('#skipCard').onclick=()=>scannerAct($('#skipCard'),async()=>renderScanner(await api('/api/scanner/card-skip',{cardId:scannerState.card?.firstPage})));
 $('#cancelScan').onclick=()=>scannerAct($('#cancelScan'),async()=>renderScanner(await api('/api/scanner/cancel',{})));
 $('#finishScan').onclick=()=>scannerAct($('#finishScan'),async()=>{if(dirty&&!confirm('Ungespeicherte Rezeptänderungen verwerfen?'))return;const result=await api('/api/scanner/finish',{});renderScanner(await api('/api/scanner/state'));view('work');await refresh();await loadJob(result.id,false);toast(result.duplicate?'Dieser Scan ist bereits vorhanden.':'Scanseiten zur Erkennung übernommen.');});
 for(const id of ['scannerSource','scannerMode','scannerResolution'])scannerChoices('#'+id,[]);

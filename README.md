@@ -1,4 +1,4 @@
-# Rezeptbrücke 0.3.0-beta.1
+# Rezeptbrücke 0.3.0-beta.2
 
 Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
 
@@ -115,3 +115,9 @@ Der HTTP-Verbindungstest ist kein vollständiger Kompatibilitätstest. Ein echte
 **Administrator-Passwort vergessen:** In der Unraid-Container-Konsole `node /app/src/reset-admin.js` ausführen. Dadurch erhält das Konto `admin` das aktuell im Container hinterlegte `APP_PASSWORD` und wird wieder aktiviert. Andere Benutzer und Rezeptdaten bleiben erhalten. Eine Änderung der Unraid-Variablen erfordert vorher ein Neuerstellen des Containers über „Anwenden“. Keine Datenbankdateien löschen.
 
 Der Importverlauf zeigt kompakte, responsive Karten mit Herkunft **Webscan**, **Upload** oder **Scanordner** und Importdatum. Bei Altbeständen ohne gespeicherte Herkunft steht **Herkunft unbekannt**; vorhandene Scanordner-Pfade erlauben weiterhin eine eindeutige Zuordnung. Ohne historisches Importdatum wird das Eingangsdatum ausdrücklich als solches angezeigt.
+
+### Geführter Kartenscan
+
+Im Webscan ist bei ausgewähltem Flachbett der Modus **Rezeptkarte** voreingestellt. Nach dem erfolgreichen ersten Scan erscheint ein Dialog zum Wenden. Erst **Andere Seite scannen** startet den zweiten Scan. **Später fortsetzen** erhält den Entwurf auch über einen Neustart; danach gegebenenfalls den Scanner erneut suchen und auswählen. **Nur die vorhandene Seite behalten** beendet den geführten Ablauf ausdrücklich. Einzug/Duplex und einzelne Seiten bleiben ohne Wendeschritt verfügbar.
+
+Die KI liest alle Bilder unabhängig von der Scanreihenfolge und ordnet die Anleitung nach den gedruckten Schritten. Nach erfolgreicher Deckblatterkennung wird die Vorderseite in der Prüfansicht vorangestellt; Originaldateien bleiben unverändert. Das gilt auch für Uploads und Scanordner. Bei unklarer Zuordnung bleibt die Reihenfolge erhalten und ein Prüfhinweis erscheint. Die Erkennung ist weiterhin zu kontrollieren; das Tandoor-Bild kann manuell ausgewählt und gedreht werden. Es entsteht kein zusätzlicher KI-Aufruf für die Seitensortierung.
