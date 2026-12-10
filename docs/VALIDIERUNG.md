@@ -54,3 +54,7 @@ Automatisierte HTTP-Prüfungen für Formularanmeldung ohne Basic-Popup, CSRF, Co
 ## Kartenscan: 0.3.0-beta.2
 
 Tests prüfen ersten Scan, gespeicherten Wendeschritt, Wiederaufnahme nach Neustart, Abbruch und Wiederholung der zweiten Seite, ausdrückliches Beenden ohne Rückseite, veraltete Browseraktionen, Flachbett-/Seitenzahlgrenzen und Erkennungsfreigabe. Ein Test mit vertauschten Seiten prüft gemeinsame KI-Eingabe, Zuordnung des Deckblatts, sortierte Vorschau, korrigierten Deckblattindex und Erhalt der Originaldateien. KI-Erkennungsqualität und tatsächliches Wenden am Brother müssen weiterhin mit echten Karten auf dem Server geprüft werden.
+
+## KI-Anbieter: 0.4.0-beta.1
+
+Tests mit simulierten API-Antworten prüfen Request-Adressen, Bildformate und Authentifizierung aller vier Anbieter, getrennte Schlüssel/Zustimmung, Migration von OpenAI, verschlüsselte Speicherung, API-Ausblendung von Geheimnissen, Guthaben-/Limitklassifikation, unvollständige Antworten sowie persistente Warteschlangenpause und Admin-Freigabe. Ollama läuft ohne Cloudschlüssel. Alte Fehler einer während der Anfrage gewechselten Konfiguration blockieren nicht den neuen Anbieter. Keine kostenpflichtigen Live-Aufrufe und kein lokales Vision-Modell in der Entwicklungsumgebung; Erkennungsqualität und Kontozugriff müssen mit den eigenen Modellen/Schlüsseln getestet werden.

@@ -8,6 +8,8 @@ export class Store{
   unseal(value){const b=Buffer.from(value,'base64'),d=createDecipheriv('aes-256-gcm',this.key,b.subarray(0,12));d.setAuthTag(b.subarray(12,28));return JSON.parse(Buffer.concat([d.update(b.subarray(28)),d.final()]).toString());}
   config(){const r=this.db.prepare('SELECT value FROM settings WHERE key=?').get('config');return r?this.unseal(r.value):{tandoorUrl:'',tandoorToken:'',aiKey:'',model:'gpt-6-luna',scanEnabled:false,consent:false};}
   saveConfig(c){this.db.prepare('INSERT OR REPLACE INTO settings VALUES(?,?)').run('config',this.seal(c));}
+  aiNotice(){const r=this.db.prepare('SELECT value FROM settings WHERE key=?').get('aiNotice');return r?this.unseal(r.value):null;}
+  saveAiNotice(value){if(value)this.db.prepare('INSERT OR REPLACE INTO settings VALUES(?,?)').run('aiNotice',this.seal(value));else this.db.prepare('DELETE FROM settings WHERE key=?').run('aiNotice');}
   all(){return this.db.prepare('SELECT data FROM jobs ORDER BY rowid DESC').all().map(r=>JSON.parse(r.data));}
   get(id){const r=this.db.prepare('SELECT data FROM jobs WHERE id=?').get(id);return r?JSON.parse(r.data):null;}
   byHash(hash){const r=this.db.prepare('SELECT data FROM jobs WHERE hash=?').get(hash);return r?JSON.parse(r.data):null;}

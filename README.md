@@ -1,4 +1,4 @@
-# Rezeptbrücke 0.3.0-beta.2
+# Rezeptbrücke 0.4.0-beta.1
 
 Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
 
@@ -121,3 +121,22 @@ Der Importverlauf zeigt kompakte, responsive Karten mit Herkunft **Webscan**, **
 Im Webscan ist bei ausgewähltem Flachbett der Modus **Rezeptkarte** voreingestellt. Nach dem erfolgreichen ersten Scan erscheint ein Dialog zum Wenden. Erst **Andere Seite scannen** startet den zweiten Scan. **Später fortsetzen** erhält den Entwurf auch über einen Neustart; danach gegebenenfalls den Scanner erneut suchen und auswählen. **Nur die vorhandene Seite behalten** beendet den geführten Ablauf ausdrücklich. Einzug/Duplex und einzelne Seiten bleiben ohne Wendeschritt verfügbar.
 
 Die KI liest alle Bilder unabhängig von der Scanreihenfolge und ordnet die Anleitung nach den gedruckten Schritten. Nach erfolgreicher Deckblatterkennung wird die Vorderseite in der Prüfansicht vorangestellt; Originaldateien bleiben unverändert. Das gilt auch für Uploads und Scanordner. Bei unklarer Zuordnung bleibt die Reihenfolge erhalten und ein Prüfhinweis erscheint. Die Erkennung ist weiterhin zu kontrollieren; das Tandoor-Bild kann manuell ausgewählt und gedreht werden. Es entsteht kein zusätzlicher KI-Aufruf für die Seitensortierung.
+
+## KI-Anbieter und Guthabenhinweise
+
+Im Adminbereich stehen **OpenAI**, **Claude (Anthropic)**, **Gemini (Google)** und **Ollama** zur Auswahl. API-Schlüssel, Modellname und Zustimmung werden je Anbieter getrennt und verschlüsselt gespeichert. Vorhandene OpenAI-Einstellungen werden automatisch übernommen. Bei neuen Cloudanbietern Schlüssel und eine dort für dein Konto verfügbare, bildfähige Modell-ID eintragen; die App wählt kein kostenpflichtiges Modell ohne deine Eingabe. Jeden Anbieter vor dem Wechsel speichern. Leere Schlüsselfelder behalten den jeweils gespeicherten Schlüssel. Es gibt keinen automatischen Anbieterwechsel.
+
+Bei eindeutigen Guthabenfehlern, Abrechnungsproblemen oder erreichten Ausgaben-/Anfragelimits erscheint ein Hinweis. Die weitere KI-Erkennung pausiert, auch nach einem Neustart; neue Scans bleiben in der Warteschlange. Auch ein ungültiger Schlüssel, fehlende Modellberechtigung oder eine unterbrochene Anbieter-Verbindung pausiert die Erkennung. Nach Behebung im Adminbereich **Problem behoben · Warteschlange freigeben** anklicken. Bereits fehlgeschlagene Rezepte bleiben bis zum ausdrücklichen erneuten Start unverändert. Änderungen am aktiven Anbieter, Modell oder Schlüssel heben eine bisherige Pause auf; offene Aufträge verwenden dann die neu gespeicherte Konfiguration.
+
+Die Hinweise stammen aus tatsächlichen API-Fehlerantworten. Ein HTTP 429 kann ein kurzfristiges Anfrage-/Tokenlimit bedeuten und ist nicht automatisch ein leeres Guthaben. Ein zu langes Rezept bzw. eine abgeschnittene Modellantwort wird nicht als Guthabenmangel bezeichnet. Die Oberfläche zeigt keinen geschätzten Restkontostand.
+
+### Ollama auf Unraid oder im LAN
+
+1. Ollama separat installieren, z. B. als eigenen Unraid-Container. Ein lokal installiertes **Vision-Modell** wählen; reine Textmodelle können die Rezeptseiten nicht lesen. Modellgröße, RAM und GPU müssen zusammenpassen.
+2. Für rein lokalen Betrieb im Ollama-Container **OLLAMA_NO_CLOUD=1** setzen. Cloudmodelle bzw. Aliasnamen dafür nicht verwenden.
+3. Unter Adminbereich → Bilderkennung **Ollama** auswählen. Die vom Rezeptbrücke-Container erreichbare Basisadresse eintragen, z. B. `http://192.168.1.50:11434`, ohne `/api/chat` oder `/v1`. `localhost` bezeichnet aus Rezeptbrücke heraus den Rezeptbrücke-Container selbst. Bei br0 eine erreichbare LAN-Adresse verwenden.
+4. Den exakten Namen des installierten Vision-Modells eintragen und der Übermittlung an diesen Server zustimmen. Ein Cloud-API-Schlüssel ist nicht erforderlich und wird nicht an Ollama gesendet.
+
+Ollama-Erkennung wartet bis zu zehn Minuten; bei zu wenig RAM/GPU oder einem zu kleinen Modellkontext Modell-/Serverkonfiguration prüfen. Lokale Erkennungsqualität bitte mit eigenen Karten testen. Es wird kein Ollama-Server und kein Modell automatisch installiert.
+
+Technische Grundlage: [OpenAI-Fehlercodes](https://developers.openai.com/api/docs/guides/error-codes), [Claude Messages](https://platform.claude.com/docs/en/api/messages/create), [Claude Vision](https://platform.claude.com/docs/en/build-with-claude/vision), [Gemini OpenAI-Kompatibilität](https://ai.google.dev/gemini-api/docs/openai), [Ollama Vision](https://docs.ollama.com/capabilities/vision), [Ollama lokal ohne Cloud](https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features). Stand: 9. Dezember 2026.

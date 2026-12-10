@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.0-beta.1
+
+- Anbieterwahl für OpenAI, Claude (Anthropic), Gemini (Google) und einen separat betriebenen Ollama-Server mit Vision-Modell. Getrennte, verschlüsselte Zugangsdaten und Zustimmung je Anbieter; bestehende OpenAI-Einstellungen bleiben erhalten.
+- Verständliche Guthaben-, Abrechnungs-, Ausgabenlimit- und Anfrage-/Tokenlimit-Hinweise. Bei Anbieterproblemen pausiert die Warteschlange persistent bis zur Admin-Freigabe oder einer Änderung der aktiven KI-Konfiguration. Fehlgeschlagene Aufträge werden nicht automatisch wiederholt.
+- Kein automatischer Anbieterwechsel und keine geschätzte Restguthabenanzeige. Lokales Ollama erhält keine Cloudschlüssel; reine lokale Nutzung mit deaktivierter Ollama-Cloud dokumentiert.
+
 ## 0.3.0-beta.2
 
 - Geführter Flachbett-Kartenscan mit Wendeschritt nach erfolgreichem ersten Scan, ausdrücklichem Start der zweiten Seite und fortsetzbarem Entwurf. Fehler/Abbruch erhalten die erste Seite; parallele Browser können keinen veralteten Kartenschritt starten.

@@ -4,6 +4,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {fileType,MAX_BYTES,renderSources,makeCover,coverSelection} from './media.js';
 import {extractRecipe,Tandoor} from './clients.js';
 import {validateRecipe,toTandoor} from './recipe.js';
+import {aiReady,aiSettings,aiSignature} from './ai.js';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const supported=n=>/\.(pdf|jpe?g|png|webp)$/i.test(n);
 export class Engine{
@@ -33,14 +34,16 @@ export class Engine{
       for(const key of this.seen.keys())if(!active.has(key))this.seen.delete(key);
     }catch(e){this.scanError='Scan-Ordner nicht erreichbar: '+e.message;}finally{this.scanning=false;}
   }
-  async processNext(){if(this.busy)return;const config=this.store.config();if(!config.aiKey||!config.consent)return;const job=this.store.all().reverse().find(j=>j.status==='queued');if(!job)return;this.busy=true;job.status='processing';job.error='';this.store.put(job);
+  aiNotice(){const notice=this.store.aiNotice();if(!notice||notice.signature!==aiSignature(this.store.config()))return null;const {signature,...safe}=notice;return safe;}
+  resumeAI(){if(this.busy)throw Error('Bitte die laufende Erkennung abwarten.');this.store.saveAiNotice(null);}
+  async processNext(){if(this.busy)return;const config=this.store.config();if(!aiReady(config)||this.aiNotice()?.paused)return;const job=this.store.all().reverse().find(j=>j.status==='queued');if(!job)return;this.busy=true;job.status='processing';job.error='';job.aiError=null;job.aiProvider=aiSettings(config).provider;job.aiModel=aiSettings(config).model;this.store.put(job);
     try{job.cover=null;job.pageOrder=null;job.images=await this.render(job,this.store.dir);this.store.put(job);const result=await this.extract(config,job.images.map(n=>path.join(this.store.dir,'jobs',job.id,n)));job.recipe=validateRecipe(result.recipe);job.usage=result.usage;if(result.cover){try{const selection=coverSelection(result.cover,job.images.length);job.cover=await this.makeCover(job,this.store.dir,selection);const front=selection.page-1;job.pageOrder=[front,...job.images.map((_,i)=>i).filter(i=>i!==front)].map(i=>i+1);job.images=job.pageOrder.map(n=>job.images[n-1]);job.cover.page=1;}catch(e){job.recipe.warnings.push(e.message+' Bitte vor dem Import korrigieren.');}}job.selectedServings=job.recipe.variants[0].servings;job.revision++;job.status='review';}
-    catch(e){job.status='error';job.error=e.message;}finally{this.store.put(job);this.busy=false;}
+    catch(e){job.status='error';job.error=e.message;if(e.aiIssue){job.aiError=e.aiIssue;if(e.aiIssue.paused)this.store.saveAiNotice({...e.aiIssue,at:new Date().toISOString(),signature:aiSignature(config)});}}finally{this.store.put(job);this.busy=false;}
   }
   get(id){const j=this.store.get(id);if(!j)throw Error('Auftrag nicht gefunden.');return j;}
   async setCover(id,selection,revision){if(this.locks.has(id))throw Error('Auftrag wird bearbeitet.');const j=this.get(id);if(j.status!=='review'||j.revision!==revision)throw Error('Entwurf vor Bildänderung neu laden.');this.locks.add(id);try{j.cover=await this.makeCover(j,this.store.dir,selection);j.revision++;return this.store.put(j);}finally{this.locks.delete(id);}}
   save(id,recipe,servings,revision){if(this.locks.has(id))throw Error('Auftrag wird bearbeitet.');const j=this.get(id);if(j.status!=='review')throw Error('Nur prüfbare Entwürfe können geändert werden.');if(j.revision!==revision)throw Error('Entwurf wurde zwischenzeitlich geändert. Bitte neu öffnen.');validateRecipe(recipe);if(!recipe.variants.some(v=>v.servings===servings))throw Error('Ungültige Portionswahl.');j.recipe=recipe;j.selectedServings=servings;j.revision++;return this.store.put(j);}
-  retry(id){const j=this.get(id);if(j.status!=='error')throw Error('Nur fehlgeschlagene Erkennungen können erneut gestartet werden.');j.status='queued';j.error='';return this.store.put(j);}
+  retry(id){if(this.aiNotice()?.paused)throw Error('Die KI-Erkennung ist pausiert. Ein Administrator muss das Anbieterproblem beheben und die Erkennung wieder freigeben.');const j=this.get(id);if(j.status!=='error')throw Error('Nur fehlgeschlagene Erkennungen können erneut gestartet werden.');j.status='queued';j.error='';return this.store.put(j);}
   async approve(id,revision){if(this.locks.has(id))throw Error('Import läuft bereits.');const j=this.get(id);if(j.status!=='review'||j.revision!==revision)throw Error('Entwurf vor dem Import neu laden und prüfen.');const client=this.tandoor(this.store.config());const marker='rezeptbruecke:'+j.id;const payload=toTandoor(j.recipe,j.selectedServings,marker);this.locks.add(id);j.status='importing';j.importTarget=client.base;j.error='';this.store.put(j);
     try{const result=await client.create(payload);j.tandoorId=result.id;j.tandoorUrl=client.link(result.id);j.status='imported';j.importedAt=new Date().toISOString();this.store.put(j);await this.finish(j,client);return j;}
     catch(e){if(!j.tandoorId){j.status=e.definite?'review':'uncertain';j.error=e.message+(e.definite?'':' Vor Wiederholung in Tandoor den Marker '+marker+' prüfen.');this.store.put(j);}throw e;}finally{this.locks.delete(id);}
