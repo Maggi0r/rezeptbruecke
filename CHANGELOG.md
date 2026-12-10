@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.0-beta.2
+
+- Beim Öffnen von „Direkt scannen“ wird die Geräteverbindung automatisch neu geprüft. Der bisherige Scanner und unterstützte Scaneinstellungen bleiben ausgewählt; ein nächstes Rezept benötigt keine manuelle Scannersuche.
+- Scanneraktionen besitzen eine eigene Bedienungssperre während der Geräteprüfung. Ein verschwundener Scanner wird gemeldet und nicht unbemerkt durch ein anderes Gerät ersetzt.
+
 ## 0.4.0-beta.1
 
 - Anbieterwahl für OpenAI, Claude (Anthropic), Gemini (Google) und einen separat betriebenen Ollama-Server mit Vision-Modell. Getrennte, verschlüsselte Zugangsdaten und Zustimmung je Anbieter; bestehende OpenAI-Einstellungen bleiben erhalten.

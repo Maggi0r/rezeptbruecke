@@ -58,3 +58,10 @@ Tests prüfen ersten Scan, gespeicherten Wendeschritt, Wiederaufnahme nach Neust
 ## KI-Anbieter: 0.4.0-beta.1
 
 Tests mit simulierten API-Antworten prüfen Request-Adressen, Bildformate und Authentifizierung aller vier Anbieter, getrennte Schlüssel/Zustimmung, Migration von OpenAI, verschlüsselte Speicherung, API-Ausblendung von Geheimnissen, Guthaben-/Limitklassifikation, unvollständige Antworten sowie persistente Warteschlangenpause und Admin-Freigabe. Ollama läuft ohne Cloudschlüssel. Alte Fehler einer während der Anfrage gewechselten Konfiguration blockieren nicht den neuen Anbieter. Keine kostenpflichtigen Live-Aufrufe und kein lokales Vision-Modell in der Entwicklungsumgebung; Erkennungsqualität und Kontozugriff müssen mit den eigenen Modellen/Schlüsseln getestet werden.
+
+## Erneuter Webscan: 0.4.0-beta.2
+
+- UI-Regressionstests führen die ausgelieferten Navigations- und Scannerhandler aus: Rückkehr nach Abschluss, erneutes Laden der Geräteoptionen, erhaltene Einstellungen, geänderte Gerätekennung, verschwundenes Gerät, überlappende Suche und Abbruch während eines laufenden Scans.
+- Zwei aufeinanderfolgende Webscan-Rezepte werden mit simuliertem Scanner, KI und Tandoor vollständig importiert.
+- Browserprüfung: mehrere geführte Kartenscans hintereinander mit Wendeschritt und Rückkehr aus der Werkstatt, ohne manuelle Scannersuche. Keine Browser-Konsolenfehler.
+- Der physische Brother MFC-J4335DW und dessen Netzwerkzustand sind in der Entwicklungsumgebung nicht verfügbar; der abschließende Gerätetest erfolgt auf Unraid.

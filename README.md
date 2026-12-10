@@ -1,4 +1,4 @@
-# Rezeptbrücke 0.4.0-beta.1
+# Rezeptbrücke 0.4.0-beta.2
 
 Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
 
