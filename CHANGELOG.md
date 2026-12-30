@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.5.0-beta.1
+
+- Automatische Rezepttyp-Erkennung und Korrektur im Entwurf für Rezeptkarten, klassische Rezepte, Handschrift und Backrezepte. Mehrseitige Vorlagen bleiben ein Rezept.
+- Fehlende Anzahl nachtragen, Ausbeute in eigenen Einheiten an Tandoor übergeben und Portionsspalten beibehalten.
+- Gerichtsfoto nach der Drehung automatisch zuschneiden, ganze Seite wählen oder ohne Foto importieren.
+
 ## 0.4.0-beta.2
 
 - Beim Öffnen von „Direkt scannen“ wird die Geräteverbindung automatisch neu geprüft. Der bisherige Scanner und unterstützte Scaneinstellungen bleiben ausgewählt; ein nächstes Rezept benötigt keine manuelle Scannersuche.

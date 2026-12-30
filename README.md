@@ -1,6 +1,14 @@
-# Rezeptbrücke 0.4.0-beta.2
+# Rezeptbrücke 0.5.0-beta.1
 
-Rezeptkarten aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
+Rezepte aus PDF/JPEG/PNG/WebP erkennen, mit dem Original vergleichen und nach Freigabe strukturiert in Tandoor speichern. Ziel: Tandoor **2.7.9**, Unraid, ein Container. Oberfläche auf Deutsch. Kein automatischer Tandoor-Import ohne Freigabe.
+
+## Kochbücher, Rezeptkarten, Handschrift und Backrezepte
+
+Pro Auftrag ein Rezept mit bis zu acht Seiten. Beim Direkt-Scan für einzelne Seiten oder längere Rezepte den geführten Kartenscan ausschalten und Seiten vor der Erkennung sammeln. Für HelloFresh bleiben die einzelnen Mengenvarianten erhalten.
+
+In der Prüfung lassen sich Rezepttyp, Anzahl bei einer einzelnen Variante und Einheit (z. B. 12 Muffins oder 1 Springform) korrigieren. Die Typauswahl korrigiert die Zuordnung im Entwurf und Archiv, ohne die KI erneut aufzurufen. Fehlende Anzahl vor Freigabe ergänzen. Mengen werden dadurch nicht skaliert. Handschrift, insbesondere Zahlen, am Original prüfen.
+
+Die KI kann das Gerichtsfoto lokalisieren. Den automatischen Ausschnitt prüfen, bei Bedarf die ganze Seite mit Drehung übernehmen oder ohne Bild importieren. Ohne erkanntes Foto wird kein Bild an Tandoor übertragen. Die Erkennungsqualität hängt vom gewählten Modell ab.
 
 ## Installation auf Unraid
 
@@ -64,7 +72,7 @@ Die KI erzeugt für jede gelesene Portionsspalte eine vollständige Variante. Zu
 
 Zutaten werden als einzelne Einträge mit Menge, Einheit und Lebensmittel übergeben. Tandoor 2.7.9 verwendet bestehende gleichnamige Lebensmittel/Einheiten erneut. Die gesamte Zutatenliste hängt am ersten Zubereitungsschritt und erscheint über Tandoors Zutatenübersicht. Teilmengen bleiben im jeweiligen Anleitungstext; es werden keine Zutatenmengen pro Schritt doppelt angelegt. Mengen „nach Geschmack“ werden mit Tandoors `no_amount` gespeichert, nicht als sichtbare Nullmenge. Gedruckte Zeitspannen stehen in der Beschreibung; eine unbekannte Aufteilung in Arbeits-/Wartezeit wird nicht erfunden.
 
-Bei neuen Erkennungen schlägt die KI die Deckblattseite und ihre Ausrichtung vor. Eine gedrehte JPEG-Kopie wird als Tandoor-Bild übertragen und kann vor der Freigabe manuell korrigiert werden. Bestehende Entwürfe ohne Vorschlag verwenden zunächst die erste Seite. Automatisches Zuschneiden ausschließlich auf das Gericht ist noch nicht enthalten. Die Original-PDF bleibt erhalten. Der Import-Marker `rezeptbruecke:UUID` steht in der Tandoor-Beschreibung zur Wiedererkennung nach Verbindungsabbrüchen.
+Bei neuen Erkennungen schlägt die KI die Deckblattseite und ihre Ausrichtung vor. Eine gedrehte JPEG-Kopie wird als Tandoor-Bild übertragen und kann vor der Freigabe manuell korrigiert werden. Bestehende Entwürfe ohne Vorschlag verwenden zunächst die erste Seite. Bei einem erkannten Fotoausschnitt wird nur dieser Bereich an Tandoor übertragen. Die Original-PDF bleibt erhalten. Der Import-Marker `rezeptbruecke:UUID` steht in der Tandoor-Beschreibung zur Wiedererkennung nach Verbindungsabbrüchen.
 
 Nach erfolgreicher Rezeptanlage werden Bild und Archiv verarbeitet. Fehlschläge bei diesen beiden Schritten erzeugen **kein zweites Rezept**; im Verlauf können Bild/Archiv nachgeholt werden. Originale im Eingang werden erst nach überprüfter Archivkopie entfernt; zwischenzeitlich geänderte Originale werden nicht gelöscht. Arbeitskopien bleiben zusätzlich in Appdata erhalten. Leere Scan-Unterordner dürfen manuell entfernt werden.
 

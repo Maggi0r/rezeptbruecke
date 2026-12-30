@@ -68,3 +68,13 @@ test('Two webscan recipes can be imported consecutively with the same scanner se
   }
   assert.equal(imported,2);assert.equal(store.all().length,2);
 });
+test('Photo bounds are normalized and invalid crops are rejected',()=>{
+  for(const crop of [[0,0,1,1.1],[0.8,0,0.2,1],[0,0,1],['0',0,1,1]])assert.throws(()=>coverSelection({page:1,rotation:0,crop},1));
+});
+test('Photo crop uses upright coordinates after rotation',{skip:process.platform==='win32'},async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'crop-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const folder=path.join(dir,'jobs','test');await fs.mkdir(folder,{recursive:true});
+  await promisify(execFile)('python3',['-c',"from PIL import Image; import sys; im=Image.new('RGB',(100,60),'blue'); im.paste('red',(0,0,50,60)); im.save(sys.argv[1])",path.join(folder,'a.png')]);
+  const result=await makeCover({id:'test',images:['a.png']},dir,{page:1,rotation:90,crop:[0,0,1,0.5]});
+  await promisify(execFile)('python3',['-c',"from PIL import Image; import sys; im=Image.open(sys.argv[1]); assert im.size==(60,50); assert im.getpixel((30,25))[0]>220",path.join(folder,result.image)]);
+});

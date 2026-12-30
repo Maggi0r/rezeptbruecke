@@ -5,7 +5,11 @@ import {requestAI,redactAI} from './ai.js';
 import {mime,coverSelection} from './media.js';
 export async function extractRecipe(config,imagePaths,fetcher=fetch){
   const response=await requestAI(config,imagePaths,fetcher);
-  let recipe;try{recipe=JSON.parse(response.text);}catch{throw Error('KI lieferte kein gültiges JSON.');}if(recipe.error)throw Error(redactAI(recipe.error,config));let cover;try{cover=coverSelection(recipe.cover,imagePaths.length);}catch{recipe.warnings=Array.isArray(recipe.warnings)?recipe.warnings:[];recipe.warnings.push('Deckblatt-Ausrichtung nicht sicher erkannt. Bitte Deckblatt manuell auswählen und drehen.');}delete recipe.cover;return {recipe:validateRecipe(recipe),cover,usage:response.usage||null,provider:response.provider,model:response.model};
+  let recipe;try{recipe=JSON.parse(response.text);}catch{throw Error('KI lieferte kein gültiges JSON.');}if(recipe.error)throw Error(redactAI(recipe.error,config));let cover;try{cover=recipe.cover==null?null:coverSelection(recipe.cover,imagePaths.length);}catch{recipe.warnings=Array.isArray(recipe.warnings)?recipe.warnings:[];recipe.warnings.push('Deckblatt-Ausrichtung nicht sicher erkannt. Bitte Deckblatt manuell auswählen und drehen.');}delete recipe.cover;
+  if(recipe.variants?.length===1&&recipe.variants[0].servings==null)recipe.variants[0].servings=null;
+  recipe.kind??=recipe.variants?.length>1?'card':'classic';
+  recipe.yieldUnit??='Portionen';
+  return {recipe:validateRecipe(recipe),cover,usage:response.usage||null,provider:response.provider,model:response.model};
 }
 export function validateTandoorUrl(raw){let u;try{u=new URL(raw);}catch{throw Error('Tandoor-Adresse ist ungültig.');}if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw Error('Tandoor-Adresse muss eine HTTP(S)-Basisadresse ohne Zugangsdaten sein.');return u.href.replace(/\/$/,'');}
 export class Tandoor{
