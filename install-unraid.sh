@@ -23,7 +23,7 @@ read -r -s -p 'Passwort wiederholen: ' repeated_password
 echo
 [[ "$APP_PASSWORD" == "$repeated_password" ]] || { echo 'Passwörter stimmen nicht überein.'; exit 1; }
 unset repeated_password
-image='ghcr.io/maggi0r/rezeptbruecke:beta'
+image='ghcr.io/maggi0r/rezeptbruecke:stable'
 docker pull "$image"
 mkdir -p -- "$data_path" "$scan_path"
 export APP_PASSWORD
@@ -33,4 +33,4 @@ docker run -d --name rezeptbruecke --restart unless-stopped --stop-timeout 240 \
   -v "$data_path:/data" -v "$scan_path:/scans" "$image"
 unset APP_PASSWORD
 echo "Installation gestartet. Öffne http://UNRAID-IP:$web_port und melde dich mit admin und deinem Passwort an."
-echo 'Danach unter Einrichtung Tandoor und OpenAI verbinden. Status: docker logs rezeptbruecke'
+echo 'Danach im Adminbereich Tandoor und den KI-Anbieter verbinden. Status: docker logs rezeptbruecke'

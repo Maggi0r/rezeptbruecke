@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Container version="2">
   <Name>rezeptbruecke</Name>
-  <Repository>ghcr.io/maggi0r/rezeptbruecke:beta</Repository>
+  <Repository>ghcr.io/maggi0r/rezeptbruecke:stable</Repository>
   <Registry>https://github.com/Maggi0r/rezeptbruecke/pkgs/container/rezeptbruecke</Registry>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
-  <Overview>Beta: Rezeptkarten aus einem Scan-Ordner automatisch per OpenAI erkennen, im Browser prüfen und erst nach Freigabe mit einzelnen Zutaten und Schritten in Tandoor 2.7.9 importieren. OpenAI-API-Nutzung kann Kosten verursachen. Vorder- und Rückseite als gemeinsame PDF scannen. Scan-Eingang und Archiv werden automatisch angelegt.</Overview>
+  <Overview>Scan paper recipes, review ingredients and steps, then import into Tandoor Recipes. German web interface. / Rezepte per Webscan, Upload oder Scan-Ordner erfassen, prüfen und mit Zutaten, Anleitung und optionalem Foto in Tandoor importieren. OpenAI, Claude, Gemini oder Ollama.</Overview>
   <Category>Tools:</Category>
   <Support>https://github.com/Maggi0r/rezeptbruecke/issues</Support>
   <Project>https://github.com/Maggi0r/rezeptbruecke</Project>

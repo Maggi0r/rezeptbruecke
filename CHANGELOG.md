@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.5.0
+
+- Erste stabile Veröffentlichung auf Basis von 0.5.0-beta.1. Unraid-Vorlage, Installationsskript und Compose verwenden jetzt den Kanal `stable`.
+- Zweisprachige Projektbeschreibung und separate ausführliche Anleitung in HANDBUCH.md.
+
 ## 0.5.0-beta.1
 
 - Automatische Rezepttyp-Erkennung und Korrektur im Entwurf für Rezeptkarten, klassische Rezepte, Handschrift und Backrezepte. Mehrseitige Vorlagen bleiben ein Rezept.

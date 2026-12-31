@@ -1,6 +1,6 @@
 services:
   rezeptbruecke:
-    image: ghcr.io/maggi0r/rezeptbruecke:beta
+    image: ghcr.io/maggi0r/rezeptbruecke:stable
     container_name: rezeptbruecke
     restart: unless-stopped
     ports:
